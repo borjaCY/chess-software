@@ -12,6 +12,7 @@
     <!-- Las dos aplicaciones del sistema -->
     <modules>
         <module>game-service</module>
+        <module>chess-client</module>
     </modules>
 
     <properties>
