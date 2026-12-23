@@ -24,7 +24,7 @@ public class AddMoveOperation implements Operation {
     @Override
     public Output execute(Input input) {
         Move move = new Move(fromIn(input), toIn(input));
-        game.add(new MoveValidator(game.position()));
+        game.add(new MoveValidator());
         try {
             store.save(input.get("id"), serializer.serialize(game.add(move)));
             return output();

@@ -16,7 +16,7 @@ public class CheckMoveOperation implements Operation {
     @Override
     public Output execute(Input input) {
         Move move = new Move(fromIn(input), toIn(input));
-        if (!new MoveValidator(position).isLegal(move)) return output(false);
+        if (!new MoveValidator().isLegal(position, move)) return output(false);
         return output(true);
     }
 
