@@ -1,5 +1,4 @@
 package software.ulpgc.chess.architecture.model;
 
-public class Player {
-
+public record Player(String id, String name) {
 }
