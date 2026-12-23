@@ -73,9 +73,11 @@ public record Board(Map<Square, Piece> pieces) {
 		return new Board(pieces);
 	}
 
+	// Comprueba que no haya piezas ENTRE from y to (sin contar ninguna de las dos casillas).
 	public boolean isPathClear(Square from, Square to) {
-		if (from.equals(to)) return true;
-        return pieceAt(from.towards(to)).isEmpty() && isPathClear(from.towards(to), to);
+		Square next = from.towards(to);
+		if (next.equals(to)) return true;
+		return pieceAt(next).isEmpty() && isPathClear(next, to);
 	}
 
 	public Board with(Square square, Piece piece) {
