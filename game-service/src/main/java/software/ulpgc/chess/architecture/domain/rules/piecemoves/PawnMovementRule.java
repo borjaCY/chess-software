@@ -34,7 +34,6 @@ public class PawnMovementRule implements Rule {
                 isDestinationEmpty(move);
     }
 
-    // Captura: una casilla en diagonal hacia delante, con una pieza rival en el destino.
     private boolean isCapture(Move move) {
         return move.fileDifference() == 1 &&
                 move.rankDifference() == 1 &&
@@ -50,7 +49,6 @@ public class PawnMovementRule implements Rule {
         return position.state().side();
     }
 
-    // Hacia dónde va el movimiento: +1 hacia la fila 8, -1 hacia la fila 1.
     private int directionOf(Move move) {
         return Integer.signum(move.to().rankIndex() - move.from().rankIndex());
     }

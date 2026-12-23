@@ -14,21 +14,19 @@ import java.util.function.Function;
 
 public class MoveValidator implements Observer {
 
-    // Cada regla va con el mensaje que se da si no se cumple. Se comprueban en este orden.
     private record Check(Rule rule, Function<Move, String> message) {}
 
-    // Las reglas dependen de la posición, así que se crean para la posición que toca en cada momento.
     private List<Check> checksFor(Position position) {
         return List.of(
             new Check(new DifferentSquareRule(),
-                    move -> "El origen y el destino son la misma casilla"),
+                    move -> "Origin and destination are the same square"),
             new Check(new MovingPieceExistsRule(position),
                     move -> noPieceToMoveMessage(position, move)),
             new Check(new OpponentCaptureRule(position),
-                    move -> "No puedes capturar tu propia pieza en " + move.to().value()),
+                    move -> "You cannot capture your own piece on " + move.to().value()),
             new Check(new PieceMovementRule(position),
                     move -> nameOf(position.board().pieceAt(move.from()).orElseThrow()) +
-                            " no puede moverse de " + move.from().value() + " a " + move.to().value())
+                            " cannot move from " + move.from().value() + " to " + move.to().value())
         );
     }
 
@@ -50,20 +48,20 @@ public class MoveValidator implements Observer {
 
     private static String noPieceToMoveMessage(Position position, Move move) {
         Optional<Piece> piece = position.board().pieceAt(move.from());
-        if (piece.isEmpty()) return "No hay ninguna pieza en " + move.from().value();
-        return "Le toca mover a las " + nameOf(position.state().side());
+        if (piece.isEmpty()) return "There is no piece on " + move.from().value();
+        return "It is " + nameOf(position.state().side()) + "'s turn";
     }
 
     private static String nameOf(Color color) {
-        return color == Color.White ? "blancas" : "negras";
+        return color == Color.White ? "White" : "Black";
     }
 
     private static String nameOf(Piece piece) {
-        if (piece.isPawn()) return "El peón";
-        if (piece.isKnight()) return "El caballo";
-        if (piece.isBishop()) return "El alfil";
-        if (piece.isRook()) return "La torre";
-        if (piece.isQueen()) return "La dama";
-        return "El rey";
+        if (piece.isPawn()) return "The pawn";
+        if (piece.isKnight()) return "The knight";
+        if (piece.isBishop()) return "The bishop";
+        if (piece.isRook()) return "The rook";
+        if (piece.isQueen()) return "The queen";
+        return "The king";
     }
 }

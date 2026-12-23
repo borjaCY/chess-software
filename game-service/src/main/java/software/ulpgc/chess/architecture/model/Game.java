@@ -29,14 +29,12 @@ public class Game implements Iterable<Position> {
         return List.copyOf(moves);
     }
 
-    // La posición actual: se parte de la inicial y se aplican todos los movimientos en orden.
     public Position position() {
         Position position = Position.starting();
         for (Move move : moves) position = position.next(move);
         return position;
     }
 
-    // Recorre todas las posiciones de la partida, desde la inicial hasta la actual.
     @Override
     public Iterator<Position> iterator() {
         List<Position> positions = new ArrayList<>();

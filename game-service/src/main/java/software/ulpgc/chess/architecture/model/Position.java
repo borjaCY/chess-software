@@ -14,8 +14,6 @@ public record Position(Board board, State state) {
         return new Position(Board.starting(), State.starting());
     }
 
-    // Devuelve la posición que queda después de hacer el movimiento.
-    // No modifica esta posición: crea una nueva (los record son inmutables).
     public Position next(Move move) {
         Piece piece = board.pieceAt(move.from()).orElseThrow();
         Board nextBoard = board.next(move.from(), move.to());
@@ -28,7 +26,6 @@ public record Position(Board board, State state) {
         return piece.isKing() && move.isHorizontal() && move.fileDifference() == 2;
     }
 
-    // En el enroque, además del rey, se mueve la torre: h1 -> f1 (corto) o a1 -> d1 (largo).
     private static Board moveCastlingRook(Board board, Move move) {
         boolean kingSide = move.to().fileIndex() > move.from().fileIndex();
         int rank = move.from().rankIndex();
@@ -37,7 +34,6 @@ public record Position(Board board, State state) {
         return board.next(rookFrom, rookTo);
     }
 
-    // Un enroque se pierde si se mueve el rey o esa torre, o si capturan esa torre en su casilla inicial.
     private Set<CastlingRight> remainingCastlingRights(Piece piece, Move move) {
         Set<CastlingRight> rights = state.castlingRights().isEmpty()
                 ? EnumSet.noneOf(CastlingRight.class)
@@ -66,12 +62,10 @@ public record Position(Board board, State state) {
         return state.castlingRights().contains(state.side() == Color.White ? WHITE_QUEEN_SIDE : BLACK_QUEEN_SIDE);
     }
 
-    // Límite conocido: el jaque todavía no se detecta.
     public boolean isInCheck() {
         return false;
     }
 
-    // Límite conocido: no se calcula qué casillas ataca el rival.
     public boolean isSquareAttacked(Square crossedSquare) {
         return false;
     }

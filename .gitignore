@@ -37,7 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
-### Proyecto chess-software ###
+### chess-software ###
 .idea/
 out/
 *.db
