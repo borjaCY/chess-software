@@ -34,9 +34,10 @@ public class PawnMovementRule implements Rule {
                 isDestinationEmpty(move);
     }
 
+    // Captura: una casilla en diagonal hacia delante, con una pieza rival en el destino.
     private boolean isCapture(Move move) {
-        return move.isDiagonal() &&
-                move.rankDifference() == 2 &&
+        return move.fileDifference() == 1 &&
+                move.rankDifference() == 1 &&
                 directionOf(move) == directionOf(side()) &&
                 hasEnemyPieceAtDestination(move);
     }
@@ -49,12 +50,9 @@ public class PawnMovementRule implements Rule {
         return position.state().side();
     }
 
-    private static int sign(int i) {
-        return i > 0 ? +1 : -1;
-    }
-
+    // Hacia dónde va el movimiento: +1 hacia la fila 8, -1 hacia la fila 1.
     private int directionOf(Move move) {
-        return pawnAtOrigin(move).isWhite() ? 1 : -1;
+        return Integer.signum(move.to().rankIndex() - move.from().rankIndex());
     }
 
     private boolean isAtStartingRank(Move move) {
@@ -76,9 +74,8 @@ public class PawnMovementRule implements Rule {
         return position.board().isPathClear(move.from(), move.to());
     }
 
-    @SuppressWarnings("OptionalGetWithoutIsPresent")
     private boolean isMovingPawn(Move move) {
-        return position.board().pieceAt(move.from()).get().isPawn();
+        return position.board().pieceAt(move.from()).map(Piece::isPawn).orElse(false);
     }
 
     @SuppressWarnings("OptionalGetWithoutIsPresent")
