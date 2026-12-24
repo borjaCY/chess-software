@@ -10,6 +10,18 @@ public interface Operation {
     interface Output {
         int status();
         byte[] result();
+        static Output of(int status, String result) {
+            return new Output() {
+                @Override
+                public int status() {
+                    return status;
+                }
 
+                @Override
+                public byte[] result() {
+                    return result.getBytes();
+                }
+            };
+        }
     }
 }

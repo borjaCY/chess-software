@@ -21,13 +21,13 @@ public class CreateRoomOperation implements Operation {
     @Override
     public Output execute(Input input) {
         String playerName = input.get("playerName");
-        if(playerName == null || playerName.isBlank()) return output(400, "{\"error\":\"MISSING_DATA\",\"message\":\"playerName is required\"}");
+        if(playerName == null || playerName.isBlank()) return Output.of(400, "{\"error\":\"MISSING_DATA\",\"message\":\"playerName is required\"}");
         Player player = new Player(UUID.randomUUID().toString(), playerName);
         String gameId = UUID.randomUUID().toString();
         gameStore.save(gameId, "");
         Room room = new Room(gameId, newRoomCode(), player, null, RoomStatus.WAITING);
         roomStore.save(room);
-        return output(201, "{\"roomCode\":\"" + room.code() + "\",\"gameId\":\"" + gameId
+        return Output.of(201, "{\"roomCode\":\"" + room.code() + "\",\"gameId\":\"" + gameId
                 + "\",\"playerId\":\"" + player.id() + "\",\"color\":\"WHITE\"}");
     }
     private static String newRoomCode() {
@@ -38,19 +38,6 @@ public class CreateRoomOperation implements Operation {
         return code.toString();
     }
 
-    private static Output output(int status, String result) {
-        return new Output() {
-            @Override
-            public int status() {
-                return status;
-            }
-
-            @Override
-            public byte[] result() {
-                return result.getBytes();
-            }
-        };
-    }
 
 
 }

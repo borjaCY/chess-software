@@ -20,19 +20,6 @@ public class ListRoomsOperation implements Operation {
         String json = roomsAvailable.stream()
                 .map(room -> "{\"roomCode\":\"" + room.code() + "\",\"host\":\"" + room.whitePlayer().name() + "\"}")
                 .collect(Collectors.joining(",", "[", "]"));
-        return output(200, json);
-    }
-    private static Output output(int status, String result) {
-        return new Output() {
-            @Override
-            public int status() {
-                return status;
-            }
-
-            @Override
-            public byte[] result() {
-                return result.getBytes();
-            }
-        };
+        return Output.of(200, json);
     }
 }
