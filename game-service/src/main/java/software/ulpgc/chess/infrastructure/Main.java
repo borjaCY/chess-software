@@ -6,13 +6,18 @@ import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.operations.*;
 import software.ulpgc.chess.architecture.ports.GameStore;
+import software.ulpgc.chess.architecture.ports.RoomNotifier;
+import software.ulpgc.chess.architecture.ports.RoomStore;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
+import software.ulpgc.chess.infrastructure.adapters.persistence.InMemoryRoomStore;
 
 import java.io.File;
 
 public class Main {
     private static final GameStore store = new FileGameStore(new File("games"));
+    private static final RoomStore roomStore = new InMemoryRoomStore();
+    private static final RoomNotifier notifier = (roomCode, eventHappened, details) -> {};
 
     static void main() {
         Javalin.create(Main::init).start(8080);
@@ -22,10 +27,15 @@ public class Main {
         config.routes.get("/", c->execute(c, new RetrieveGameOperation(store)));
         config.routes.put("/", c->execute(c, new UpdateGameOperation()));
         config.routes.post("/", c->execute(c, new CreateGameOperation(store)));
+
+        config.routes.get("/rooms", c->execute(c, new ListRoomsOperation(roomStore)));
+        config.routes.post("/rooms", c->execute(c, new CreateRoomOperation(store, roomStore)));
+        config.routes.post("/rooms/{roomCode}/join", c->execute(c, new JoinRoomOperation(roomStore, notifier)));
     }
 
     private static void execute(Context context, Operation operation) {
         Operation.Output output = operation.execute(new JavalinContextInput(context));
+        context.contentType("application/json");
         context.result(output.result());
         context.status(output.status());
     }
