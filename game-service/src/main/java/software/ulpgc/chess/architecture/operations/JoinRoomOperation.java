@@ -22,11 +22,11 @@ public class JoinRoomOperation implements Operation {
     public Output execute(Input input) {
         String roomCode = input.get("roomCode");
         String playerName = input.get("playerName");
-        if(roomCode == null || roomCode.isBlank() || playerName == null || playerName.isBlank()) return Output.of(400, "{\"error\":\"MISSING_DATA\",\"message\":\"roomCode and playerName are required\"}");
+        if(roomCode == null || roomCode.isBlank() || playerName == null || playerName.isBlank()) return Output.error(400, "MISSING_DATA", "roomCode and playerName are required");
         Optional<Room> found = roomStore.find(roomCode);
-        if (found.isEmpty()) return Output.of(404, "{\"error\":\"ROOM_NOT_FOUND\",\"message\":\"Room does not exist\"}");
+        if (found.isEmpty()) return Output.error(404, "ROOM_NOT_FOUND", "Room does not exist");
         Room room = found.get();
-        if (room.isFull()) return Output.of(409, "{\"error\":\"ROOM_FULL\",\"message\":\"Room is full\"}");
+        if (room.isFull()) return Output.error(409, "ROOM_FULL", "Room is full");
         Player blackPlayer = new Player(UUID.randomUUID().toString(),  playerName);
         Room joined = new Room(room.gameId(), room.code(), room.whitePlayer(), blackPlayer, RoomStatus.PLAYING);
         roomStore.save(joined);

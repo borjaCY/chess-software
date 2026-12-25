@@ -21,7 +21,7 @@ public class CreateRoomOperation implements Operation {
     @Override
     public Output execute(Input input) {
         String playerName = input.get("playerName");
-        if(playerName == null || playerName.isBlank()) return Output.of(400, "{\"error\":\"MISSING_DATA\",\"message\":\"playerName is required\"}");
+        if(playerName == null || playerName.isBlank()) return Output.error(400, "MISSING_DATA", "playerName is required");
         Player player = new Player(UUID.randomUUID().toString(), playerName);
         String gameId = UUID.randomUUID().toString();
         gameStore.save(gameId, "");

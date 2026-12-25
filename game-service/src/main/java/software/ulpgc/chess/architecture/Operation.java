@@ -23,5 +23,8 @@ public interface Operation {
                 }
             };
         }
+        static Output error(int status, String code, String message) {
+            return of(status, "{\"error\":\"" + code + "\",\"message\":\"" + message + "\"}");
+        }
     }
 }
