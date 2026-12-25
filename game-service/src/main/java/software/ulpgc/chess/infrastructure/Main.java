@@ -34,10 +34,18 @@ public class Main {
     }
 
     private static void execute(Context context, Operation operation) {
-        Operation.Output output = operation.execute(new JavalinContextInput(context));
+        Operation.Output output = run(context, operation);
         context.contentType("application/json");
         context.result(output.result());
         context.status(output.status());
+    }
+
+    private static Operation.Output run(Context context, Operation operation) {
+        try {
+            return operation.execute(new JavalinContextInput(context));
+        } catch (Exception e) {
+            return Operation.Output.error(500, "INTERNAL_ERROR", "Unexpected server error");
+        }
     }
 
 }
