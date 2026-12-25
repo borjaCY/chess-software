@@ -6,13 +6,22 @@ import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.operations.*;
 import software.ulpgc.chess.architecture.ports.GameStore;
+import software.ulpgc.chess.architecture.ports.RoomNotifier;
+import software.ulpgc.chess.architecture.ports.RoomStore;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
+import software.ulpgc.chess.infrastructure.adapters.persistence.InMemoryRoomStore;
+import software.ulpgc.chess.infrastructure.adapters.persistence.SqliteGameStore;
+import software.ulpgc.chess.infrastructure.adapters.persistence.SqliteRoomStore;
+import software.ulpgc.chess.infrastructure.adapters.serialization.MoveListGameSerializer;
 
 import java.io.File;
 
 public class Main {
-    private static final GameStore store = new FileGameStore(new File("games"));
+    private static final GameStore store = new SqliteGameStore("jdbc:sqlite:chess.db");
+    private static final RoomStore roomStore = new SqliteRoomStore("jdbc:sqlite:chess.db");
+    private static final RoomNotifier notifier = (roomCode, eventHappened, details) -> {};
+    private static final MoveListGameSerializer serializer = new MoveListGameSerializer();
 
     static void main() {
         Javalin.create(Main::init).start(8080);
@@ -20,14 +29,26 @@ public class Main {
 
     private static void init(JavalinConfig config) {
         config.routes.get("/", c->execute(c, new RetrieveGameOperation(store)));
-        config.routes.put("/", c->execute(c, new UpdateGameOperation()));
         config.routes.post("/", c->execute(c, new CreateGameOperation(store)));
+        config.routes.get("/rooms", c->execute(c, new ListRoomsOperation(roomStore)));
+        config.routes.post("/rooms", c->execute(c, new CreateRoomOperation(store, roomStore)));
+        config.routes.post("/rooms/{roomCode}/join", c->execute(c, new JoinRoomOperation(roomStore, notifier)));
+        config.routes.post("/rooms/{roomCode}/moves", c->execute(c, new AddMoveOperation(roomStore, store, serializer, serializer, notifier)));
     }
 
     private static void execute(Context context, Operation operation) {
-        Operation.Output output = operation.execute(new JavalinContextInput(context));
+        Operation.Output output = run(context, operation);
+        context.contentType("application/json");
         context.result(output.result());
         context.status(output.status());
+    }
+
+    private static Operation.Output run(Context context, Operation operation) {
+        try {
+            return operation.execute(new JavalinContextInput(context));
+        } catch (Exception e) {
+            return Operation.Output.error(500, "INTERNAL_ERROR", "Unexpected server error");
+        }
     }
 
 }
