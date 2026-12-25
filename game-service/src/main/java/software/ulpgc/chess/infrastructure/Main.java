@@ -11,6 +11,7 @@ import software.ulpgc.chess.architecture.ports.RoomStore;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.InMemoryRoomStore;
+import software.ulpgc.chess.infrastructure.adapters.serialization.MoveListGameSerializer;
 
 import java.io.File;
 
@@ -18,6 +19,7 @@ public class Main {
     private static final GameStore store = new FileGameStore(new File("games"));
     private static final RoomStore roomStore = new InMemoryRoomStore();
     private static final RoomNotifier notifier = (roomCode, eventHappened, details) -> {};
+    private static final MoveListGameSerializer serializer = new MoveListGameSerializer();
 
     static void main() {
         Javalin.create(Main::init).start(8080);
@@ -26,10 +28,10 @@ public class Main {
     private static void init(JavalinConfig config) {
         config.routes.get("/", c->execute(c, new RetrieveGameOperation(store)));
         config.routes.post("/", c->execute(c, new CreateGameOperation(store)));
-
         config.routes.get("/rooms", c->execute(c, new ListRoomsOperation(roomStore)));
         config.routes.post("/rooms", c->execute(c, new CreateRoomOperation(store, roomStore)));
         config.routes.post("/rooms/{roomCode}/join", c->execute(c, new JoinRoomOperation(roomStore, notifier)));
+        config.routes.post("/rooms/{roomCode}/moves", c->execute(c, new AddMoveOperation(roomStore, store, serializer, serializer, notifier)));
     }
 
     private static void execute(Context context, Operation operation) {
