@@ -11,12 +11,13 @@ import software.ulpgc.chess.architecture.ports.RoomStore;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.InMemoryRoomStore;
+import software.ulpgc.chess.infrastructure.adapters.persistence.SqliteGameStore;
 import software.ulpgc.chess.infrastructure.adapters.serialization.MoveListGameSerializer;
 
 import java.io.File;
 
 public class Main {
-    private static final GameStore store = new FileGameStore(new File("games"));
+    private static final GameStore store = new SqliteGameStore("jdbc:sqlite:chess.db");
     private static final RoomStore roomStore = new InMemoryRoomStore();
     private static final RoomNotifier notifier = (roomCode, eventHappened, details) -> {};
     private static final MoveListGameSerializer serializer = new MoveListGameSerializer();
