@@ -16,16 +16,6 @@ public class CreateGameOperation implements Operation {
     public Output execute(Input input) {
         String id = UUID.randomUUID().toString();
         store.save(id, "");
-        return new Output() {
-            @Override
-            public int status() {
-                return 200;
-            }
-
-            @Override
-            public byte[] result() {
-                return id.getBytes();
-            }
-        };
+        return Output.of(201, "{\"gameId\":\"" + id + "\"}");
     }
 }

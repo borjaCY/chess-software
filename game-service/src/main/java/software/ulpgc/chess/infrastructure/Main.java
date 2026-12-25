@@ -25,7 +25,6 @@ public class Main {
 
     private static void init(JavalinConfig config) {
         config.routes.get("/", c->execute(c, new RetrieveGameOperation(store)));
-        config.routes.put("/", c->execute(c, new UpdateGameOperation()));
         config.routes.post("/", c->execute(c, new CreateGameOperation(store)));
 
         config.routes.get("/rooms", c->execute(c, new ListRoomsOperation(roomStore)));

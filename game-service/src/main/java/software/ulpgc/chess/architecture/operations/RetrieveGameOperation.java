@@ -12,16 +12,6 @@ public class RetrieveGameOperation implements Operation {
 
     @Override
     public Output execute(Input input) {
-        return new Output() {
-            @Override
-            public int status() {
-                return 200;
-            }
-
-            @Override
-            public byte[] result() {
-                return store.load(input.get("id")).getBytes();
-            }
-        };
+        return Output.of(200, store.load(input.get("id")));
     }
 }
