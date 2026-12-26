@@ -16,18 +16,25 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class HttpChessService implements ChessService {
     private final String baseUrl;
     private final HttpClient client = HttpClient.newHttpClient();
-    private final List<WebSocket> sockets = new ArrayList<>();
+    private final List<WebSocket> sockets = new CopyOnWriteArrayList<>();
+    private final ScheduledExecutorService pinger = Executors.newSingleThreadScheduledExecutor(HttpChessService::daemon);
 
     public HttpChessService(String baseUrl) {
         this.baseUrl = baseUrl;
+        pinger.scheduleAtFixedRate(this::ping, 15, 15, TimeUnit.SECONDS);
     }
 
     @Override
@@ -65,6 +72,16 @@ public class HttpChessService implements ChessService {
     public void listen(String roomCode, Listener listener) {
         URI uri = URI.create(baseUrl.replaceFirst("^http", "ws") + "/rooms/" + encode(roomCode) + "/events");
         sockets.add(client.newWebSocketBuilder().buildAsync(uri, new EventListener(listener)).join());
+    }
+
+    private void ping() {
+        sockets.forEach(socket -> socket.sendPing(ByteBuffer.allocate(0)));
+    }
+
+    private static Thread daemon(Runnable task) {
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        return thread;
     }
 
     private String get(String path) {
