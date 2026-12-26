@@ -3,7 +3,9 @@ package software.ulpgc.chess.architecture.model;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -49,6 +51,13 @@ public record Board(Map<Square, Piece> pieces) {
 				Map.entry(Square.at("g8"), BlackKnight),
 				Map.entry(Square.at("h8"), BlackRook)
 		));
+	}
+
+	public List<Piece> captured() {
+		List<Piece> missing = new ArrayList<>(starting().pieces().values());
+		pieces.values().forEach(missing::remove);
+		missing.sort(null);
+		return List.copyOf(missing);
 	}
 
 	public Optional<Piece> pieceAt(Square square) {
