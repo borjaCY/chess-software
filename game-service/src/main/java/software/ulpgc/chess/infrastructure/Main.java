@@ -9,6 +9,7 @@ import software.ulpgc.chess.architecture.ports.GameStore;
 import software.ulpgc.chess.architecture.ports.RoomNotifier;
 import software.ulpgc.chess.architecture.ports.RoomStore;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
+import software.ulpgc.chess.infrastructure.adapters.notification.WebSocketRoomNotifier;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.InMemoryRoomStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.SqliteGameStore;
@@ -20,7 +21,7 @@ import java.io.File;
 public class Main {
     private static final GameStore store = new SqliteGameStore("jdbc:sqlite:chess.db");
     private static final RoomStore roomStore = new SqliteRoomStore("jdbc:sqlite:chess.db");
-    private static final RoomNotifier notifier = (roomCode, eventHappened, details) -> {};
+    private static final WebSocketRoomNotifier notifier = new WebSocketRoomNotifier();
     private static final MoveListGameSerializer serializer = new MoveListGameSerializer();
 
     static void main() {
@@ -34,6 +35,10 @@ public class Main {
         config.routes.post("/rooms", c->execute(c, new CreateRoomOperation(store, roomStore)));
         config.routes.post("/rooms/{roomCode}/join", c->execute(c, new JoinRoomOperation(roomStore, notifier)));
         config.routes.post("/rooms/{roomCode}/moves", c->execute(c, new AddMoveOperation(roomStore, store, serializer, serializer, notifier)));
+        config.routes.ws("/rooms/{roomCode}/events", ws -> {
+            ws.onConnect(ctx -> notifier.join(ctx.pathParam("roomCode"), ctx));
+            ws.onClose(ctx -> notifier.leave(ctx.pathParam("roomCode"), ctx));
+        });
     }
 
     private static void execute(Context context, Operation operation) {
