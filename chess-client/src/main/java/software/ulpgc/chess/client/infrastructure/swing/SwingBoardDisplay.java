@@ -27,14 +27,15 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
     private static final java.awt.Color DARK = new java.awt.Color(181, 136, 99);
     private static final java.awt.Color SELECTED = new java.awt.Color(246, 246, 105);
     private static final String FONT = fontWithChessSymbols();
+    private static final int STRIP = 48;
 
     private Position position = Position.starting();
-    private boolean flipped;
+    private Color side = Color.White;
     private Square selected;
     private MoveListener listener = (from, to) -> {};
 
     public SwingBoardDisplay() {
-        setPreferredSize(new Dimension(640, 640));
+        setPreferredSize(new Dimension(640, 640 + 2 * STRIP));
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
@@ -47,7 +48,7 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
     public void show(Position position, Color side) {
         SwingUtilities.invokeLater(() -> {
             this.position = position;
-            this.flipped = side == Color.Black;
+            this.side = side;
             repaint();
         });
     }
@@ -82,7 +83,18 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
         int size = squareSize();
         for (int row = 0; row < 8; row++)
             for (int column = 0; column < 8; column++)
-                paintSquare(g, squareAt(row, column), column * size, row * size, size);
+                paintSquare(g, squareAt(row, column), column * size, STRIP + row * size, size);
+        paintCaptured(g, side, 0);
+        paintCaptured(g, side.opposite(), STRIP + 8 * size);
+    }
+
+    private void paintCaptured(Graphics2D g, Color owner, int y) {
+        int x = 0;
+        for (Piece piece : position.board().captured()) {
+            if (piece.color() != owner) continue;
+            paintPiece(g, piece, x, y, STRIP);
+            x += STRIP * 2 / 3;
+        }
     }
 
     private void paintSquare(Graphics2D g, Square square, int x, int y, int size) {
@@ -111,17 +123,18 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
     }
 
     private Square squareAt(int row, int column) {
-        return flipped ? Square.at(7 - column, row) : Square.at(column, 7 - row);
+        return side == Color.Black ? Square.at(7 - column, row) : Square.at(column, 7 - row);
     }
 
     private Square squareAtPixel(int x, int y) {
         int size = squareSize();
-        if (x >= size * 8 || y >= size * 8) return null;
-        return squareAt(y / size, x / size);
+        int boardY = y - STRIP;
+        if (x >= size * 8 || boardY < 0 || boardY >= size * 8) return null;
+        return squareAt(boardY / size, x / size);
     }
 
     private int squareSize() {
-        return Math.min(getWidth(), getHeight()) / 8;
+        return Math.min(getWidth(), getHeight() - 2 * STRIP) / 8;
     }
 
     private static String fontWithChessSymbols() {
