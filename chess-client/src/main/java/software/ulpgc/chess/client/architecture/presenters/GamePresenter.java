@@ -33,8 +33,15 @@ public class GamePresenter {
     }
 
     private void onEvent(String event, String details) {
-        if (event.equals("PLAYER_JOINED")) display.showMessage("Your opponent has joined");
         refresh();
+        if (event.equals("PLAYER_JOINED")) display.showMessage("Your opponent has joined");
+        if (event.equals("GAME_OVER")) display.showMessage(gameOverMessage(details));
+    }
+
+    private static String gameOverMessage(String details) {
+        if (details.contains("WHITE_WINS")) return "Checkmate! White wins";
+        if (details.contains("BLACK_WINS")) return "Checkmate! Black wins";
+        return "Stalemate! The game is a draw";
     }
 
     private void refresh() {
