@@ -12,4 +12,12 @@
 
     <artifactId>chess-client</artifactId>
 
+    <dependencies>
+        <dependency>
+            <groupId>software.ulpgc.chess</groupId>
+            <artifactId>chess-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+
 </project>
