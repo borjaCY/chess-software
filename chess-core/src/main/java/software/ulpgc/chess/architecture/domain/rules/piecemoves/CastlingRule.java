@@ -1,5 +1,6 @@
 package software.ulpgc.chess.architecture.domain.rules.piecemoves;
 
+import software.ulpgc.chess.architecture.domain.Attacks;
 import software.ulpgc.chess.architecture.domain.Rule;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
@@ -39,12 +40,12 @@ public class CastlingRule implements Rule {
     }
 
     private boolean isKingInCheck() {
-        return position.isInCheck();
+        return new Attacks(position).isKingInCheck(position.state().side());
     }
 
     private boolean passesThroughAttackedSquare(Move move) {
         Square crossedSquare = crossedSquareFor(move);
-        return position.isSquareAttacked(crossedSquare);
+        return new Attacks(position).isAttacked(crossedSquare, position.state().side().opposite());
     }
 
     private boolean isKingside(Move move) {

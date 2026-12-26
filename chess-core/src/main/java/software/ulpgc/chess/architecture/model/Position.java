@@ -61,12 +61,4 @@ public record Position(Board board, State state) {
     public boolean canCastleQueenside() {
         return state.castlingRights().contains(state.side() == Color.White ? WHITE_QUEEN_SIDE : BLACK_QUEEN_SIDE);
     }
-
-    public boolean isInCheck() {
-        return false;
-    }
-
-    public boolean isSquareAttacked(Square crossedSquare) {
-        return false;
-    }
 }
