@@ -6,26 +6,22 @@ import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.operations.*;
 import software.ulpgc.chess.architecture.ports.GameStore;
-import software.ulpgc.chess.architecture.ports.RoomNotifier;
 import software.ulpgc.chess.architecture.ports.RoomStore;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.chess.infrastructure.adapters.notification.WebSocketRoomNotifier;
-import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameStore;
-import software.ulpgc.chess.infrastructure.adapters.persistence.InMemoryRoomStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.SqliteGameStore;
 import software.ulpgc.chess.infrastructure.adapters.persistence.SqliteRoomStore;
 import software.ulpgc.chess.infrastructure.adapters.serialization.MoveListGameSerializer;
 
-import java.io.File;
-
 public class Main {
-    private static final GameStore store = new SqliteGameStore("jdbc:sqlite:chess.db");
-    private static final RoomStore roomStore = new SqliteRoomStore("jdbc:sqlite:chess.db");
+    private static final String DATABASE = "jdbc:sqlite:" + setting("CHESS_DB", "chess.db");
+    private static final GameStore store = new SqliteGameStore(DATABASE);
+    private static final RoomStore roomStore = new SqliteRoomStore(DATABASE);
     private static final WebSocketRoomNotifier notifier = new WebSocketRoomNotifier();
     private static final MoveListGameSerializer serializer = new MoveListGameSerializer();
 
     static void main() {
-        Javalin.create(Main::init).start(8080);
+        Javalin.create(Main::init).start(Integer.parseInt(setting("CHESS_PORT", "8080")));
     }
 
     private static void init(JavalinConfig config) {
@@ -56,4 +52,8 @@ public class Main {
         }
     }
 
+    private static String setting(String name, String defaultValue) {
+        String value = System.getenv(name);
+        return value == null || value.isBlank() ? defaultValue : value;
+    }
 }

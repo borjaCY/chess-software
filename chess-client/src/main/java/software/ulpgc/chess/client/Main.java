@@ -15,7 +15,7 @@ import javax.swing.SwingUtilities;
 import java.awt.Component;
 
 public class Main {
-    private static final ChessService service = new HttpChessService("http://localhost:8080");
+    private static final ChessService service = new HttpChessService(setting("CHESS_SERVER", "http://localhost:8080"));
 
     static void main() {
         SwingUtilities.invokeLater(Main::start);
@@ -71,5 +71,10 @@ public class Main {
         frame.pack();
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+    }
+
+    private static String setting(String name, String defaultValue) {
+        String value = System.getenv(name);
+        return value == null || value.isBlank() ? defaultValue : value;
     }
 }
