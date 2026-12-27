@@ -19,7 +19,7 @@ public class SwingReplayDisplay extends JPanel implements ReplayDisplay {
     public SwingReplayDisplay() {
         super(new BorderLayout());
         add(board, BorderLayout.CENTER);
-        add(controls(), BorderLayout.SOUTH);
+        add(controls(), BorderLayout.NORTH);
     }
 
     @Override

@@ -37,7 +37,7 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
     private Runnable replay = () -> {};
 
     public SwingBoardDisplay() {
-        setPreferredSize(new Dimension(640, 640 + 2 * STRIP));
+        setPreferredSize(new Dimension(560, 560 + 2 * STRIP));
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
