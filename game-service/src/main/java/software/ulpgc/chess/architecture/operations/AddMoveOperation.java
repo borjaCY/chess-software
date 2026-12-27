@@ -2,6 +2,8 @@ package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.domain.MoveValidator;
+import software.ulpgc.chess.architecture.domain.Referee;
+import software.ulpgc.chess.architecture.domain.Result;
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.MoveException;
@@ -42,6 +44,7 @@ public class AddMoveOperation implements Operation {
         Optional<Room> found = roomStore.find(roomCode);
         if (found.isEmpty()) return Output.error(404, "ROOM_NOT_FOUND", "Room does not exist");
         Room room = found.get();
+        if (room.status() == RoomStatus.FINISHED) return Output.error(409, "GAME_FINISHED", "The game is over");
         if (room.status() != RoomStatus.PLAYING) return Output.error(409, "GAME_NOT_STARTED", "Waiting for an opponent");
         Optional<Color> color = colorOf(room, playerId);
         if (color.isEmpty()) return Output.error(403, "NOT_IN_ROOM", "Player is not in this room");
@@ -55,7 +58,14 @@ public class AddMoveOperation implements Operation {
         gameStore.save(room.gameId(), serializer.serialize(game));
         String move = "{\"from\":\"" + from + "\",\"to\":\"" + to + "\"}";
         notifier.publish(roomCode, "MOVE_MADE", move);
+        Result result = new Referee().resultOf(game.position());
+        if (result != Result.ONGOING) finish(room, result);
         return Output.of(200, move);
+    }
+
+    private void finish(Room room, Result result) {
+        roomStore.save(new Room(room.gameId(), room.code(), room.whitePlayer(), room.blackPlayer(), RoomStatus.FINISHED));
+        notifier.publish(room.code(), "GAME_OVER", "{\"result\":\"" + result + "\"}");
     }
 
     private static boolean isSquare(String value) {

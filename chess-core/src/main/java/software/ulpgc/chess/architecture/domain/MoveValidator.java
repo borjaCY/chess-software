@@ -26,7 +26,9 @@ public class MoveValidator implements Observer {
                     move -> "You cannot capture your own piece on " + move.to().value()),
             new Check(new PieceMovementRule(position),
                     move -> nameOf(position.board().pieceAt(move.from()).orElseThrow()) +
-                            " cannot move from " + move.from().value() + " to " + move.to().value())
+                            " cannot move from " + move.from().value() + " to " + move.to().value()),
+            new Check(new KingSafetyRule(position),
+                    move -> "That move leaves your king in check")
         );
     }
 

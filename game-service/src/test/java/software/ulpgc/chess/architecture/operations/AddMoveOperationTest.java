@@ -79,4 +79,16 @@ class AddMoveOperationTest {
         Operation.Output output = move("white", "e2", "e4");
         assertEquals(409, output.status());
     }
+
+    @Test
+    void checkmate_finishes_the_game() {
+        startedGame();
+        move("white", "f2", "f3");
+        move("black", "e7", "e5");
+        move("white", "g2", "g4");
+        move("black", "d8", "h4");
+        assertTrue(notifier.events.contains("GAME_OVER"));
+        assertEquals(RoomStatus.FINISHED, roomStore.find("ABC123").get().status());
+        assertEquals(409, move("white", "a2", "a3").status());
+    }
 }

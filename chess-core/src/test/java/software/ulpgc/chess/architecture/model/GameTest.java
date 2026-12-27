@@ -66,4 +66,17 @@ class GameTest {
     private static Move move(String from, String to) {
         return new Move(Square.at(from), Square.at(to));
     }
+
+    @Test
+    void captured_pieces_are_the_ones_missing_from_the_board() {
+        Game game = validatedGame()
+                .add(move("e2", "e4")).add(move("d7", "d5"))
+                .add(move("e4", "d5")).add(move("d8", "d5"));
+        assertEquals(List.of(Piece.WhitePawn, Piece.BlackPawn), game.position().board().captured());
+    }
+
+    @Test
+    void no_pieces_are_captured_at_the_start() {
+        assertEquals(List.of(), new Game().position().board().captured());
+    }
 }
