@@ -1,9 +1,6 @@
 package software.ulpgc.chess.client.architecture.presenters;
 
-import software.ulpgc.chess.architecture.model.Game;
-import software.ulpgc.chess.architecture.model.Move;
-import software.ulpgc.chess.architecture.model.Position;
-import software.ulpgc.chess.architecture.model.board.Square;
+import software.ulpgc.chess.architecture.model.MoveNotation;
 import software.ulpgc.chess.client.architecture.model.ChessServiceException;
 import software.ulpgc.chess.client.architecture.model.Session;
 import software.ulpgc.chess.client.architecture.ports.BoardDisplay;
@@ -45,15 +42,6 @@ public class GamePresenter {
     }
 
     private void refresh() {
-        display.show(positionOf(service.moves(session.gameId())), session.color());
-    }
-
-    private static Position positionOf(String moves) {
-        Game game = new Game();
-        for (String move : moves.split(" ")) {
-            if (move.isBlank()) continue;
-            game.add(new Move(Square.at(move.substring(0, 2)), Square.at(move.substring(2, 4))));
-        }
-        return game.position();
+        display.show(MoveNotation.parse(service.moves(session.gameId())).position(), session.color());
     }
 }

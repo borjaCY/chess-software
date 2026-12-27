@@ -4,12 +4,15 @@ import software.ulpgc.chess.client.architecture.model.ChessServiceException;
 import software.ulpgc.chess.client.architecture.model.Session;
 import software.ulpgc.chess.client.architecture.ports.ChessService;
 import software.ulpgc.chess.client.architecture.presenters.GamePresenter;
+import software.ulpgc.chess.client.architecture.presenters.ReplayPresenter;
 import software.ulpgc.chess.client.infrastructure.adapters.HttpChessService;
 import software.ulpgc.chess.client.infrastructure.swing.SwingBoardDisplay;
+import software.ulpgc.chess.client.infrastructure.swing.SwingReplayDisplay;
 
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import java.awt.Component;
 
 public class Main {
     private static final ChessService service = new HttpChessService("http://localhost:8080");
@@ -43,9 +46,28 @@ public class Main {
             frame.dispose();
             play(name);
         });
+        display.onReplay(() -> {
+            frame.dispose();
+            replay(name, session);
+        });
         new GamePresenter(service, display, session);
+        show(frame, display);
+    }
+
+    private static void replay(String name, Session session) {
+        JFrame frame = new JFrame("Replay - Room " + session.roomCode());
+        SwingReplayDisplay display = new SwingReplayDisplay();
+        display.onNewGame(() -> {
+            frame.dispose();
+            play(name);
+        });
+        new ReplayPresenter(service, display, session.gameId(), session.color());
+        show(frame, display);
+    }
+
+    private static void show(JFrame frame, Component content) {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.add(display);
+        frame.add(content);
         frame.pack();
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
