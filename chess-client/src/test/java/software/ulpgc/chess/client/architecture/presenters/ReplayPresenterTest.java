@@ -29,4 +29,27 @@ class ReplayPresenterTest {
         display.navigation.next();
         assertEquals(1, display.move);
     }
+
+    @Test
+    void previous_at_the_beginning_stays_at_the_beginning(){
+        replay("e2e4 e7e5 g1f3");
+        display.navigation.previous();
+        assertEquals(0, display.move);
+    }
+
+    @Test
+    void last_shows_the_final_position(){
+        replay("e2e4 e7e5 g1f3");
+        display.navigation.last();
+        assertEquals(3, display.move);
+    }
+
+    @Test
+    void next_at_the_end_stays_at_the_end(){
+        replay("e2e4 e7e5 g1f3");
+        display.navigation.last();
+        display.navigation.next();
+        assertEquals(3, display.move);
+    }
+
 }
