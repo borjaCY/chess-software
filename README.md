@@ -57,11 +57,17 @@ The database is created automatically the first time (the tables are created wit
 - After a game you can play again, watch the replay or exit.
 - Rooms and games are saved in SQLite, so they are still there after restarting the server.
 
+<img src="docs/images/gameover.png" alt="End of a game in both clients" width="760">
+
+*Fool's mate in room JASGMR: both players get the result and can play again, watch the replay or exit.*
+
 ## Own idea: game replay
 
 When a game ends, the "Watch replay" button opens the game from the beginning and you can go through it move by move with `|<`, `<`, `>` and `>|`.
 
-<img src="docs/images/replay.png" alt="Replay of a finished game" width="360">
+<img src="docs/images/replay.png" alt="Replay of a finished game" width="480">
+
+*Replay of the game above, at move 3 of 4.*
 
 I chose this because the project already had to save the games to be able to check them later, and a replay is the most useful way to use that history from the client. It also fits the design: the server already stores the list of moves, and `Game` is `Iterable<Position>`, so it can give every position from the start without new server code.
 
