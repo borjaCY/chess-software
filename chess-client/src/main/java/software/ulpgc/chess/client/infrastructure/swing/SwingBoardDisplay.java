@@ -34,6 +34,7 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
     private Square selected;
     private MoveListener listener = (from, to) -> {};
     private Runnable playAgain = () -> {};
+    private Runnable replay = () -> {};
 
     public SwingBoardDisplay() {
         setPreferredSize(new Dimension(640, 640 + 2 * STRIP));
@@ -62,16 +63,21 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
     @Override
     public void showGameOver(String message) {
         SwingUtilities.invokeLater(() -> {
-            String[] options = {"Play again", "Exit"};
+            String[] options = {"Play again", "Watch replay", "Exit"};
             int choice = JOptionPane.showOptionDialog(this, message, "Game over",
                     JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
             if (choice == 0) playAgain.run();
+            else if (choice == 1) replay.run();
             else System.exit(0);
         });
     }
 
     public void onPlayAgain(Runnable action) {
         this.playAgain = action;
+    }
+
+    public void onReplay(Runnable action) {
+        this.replay = action;
     }
 
     @Override
