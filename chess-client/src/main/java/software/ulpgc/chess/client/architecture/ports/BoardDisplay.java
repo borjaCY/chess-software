@@ -6,6 +6,7 @@ import software.ulpgc.chess.architecture.model.board.Color;
 public interface BoardDisplay {
     void show(Position position, Color side);
     void showMessage(String message);
+    void showGameOver(String message);
     void on(MoveListener listener);
 
     interface MoveListener {

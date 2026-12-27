@@ -35,7 +35,7 @@ public class GamePresenter {
     private void onEvent(String event, String details) {
         refresh();
         if (event.equals("PLAYER_JOINED")) display.showMessage("Your opponent has joined");
-        if (event.equals("GAME_OVER")) display.showMessage(gameOverMessage(details));
+        if (event.equals("GAME_OVER")) display.showGameOver(gameOverMessage(details));
     }
 
     private static String gameOverMessage(String details) {

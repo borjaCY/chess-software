@@ -33,6 +33,7 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
     private Color side = Color.White;
     private Square selected;
     private MoveListener listener = (from, to) -> {};
+    private Runnable playAgain = () -> {};
 
     public SwingBoardDisplay() {
         setPreferredSize(new Dimension(640, 640 + 2 * STRIP));
@@ -56,6 +57,21 @@ public class SwingBoardDisplay extends JPanel implements BoardDisplay {
     @Override
     public void showMessage(String message) {
         SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(this, message));
+    }
+
+    @Override
+    public void showGameOver(String message) {
+        SwingUtilities.invokeLater(() -> {
+            String[] options = {"Play again", "Exit"};
+            int choice = JOptionPane.showOptionDialog(this, message, "Game over",
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+            if (choice == 0) playAgain.run();
+            else System.exit(0);
+        });
+    }
+
+    public void onPlayAgain(Runnable action) {
+        this.playAgain = action;
     }
 
     @Override
